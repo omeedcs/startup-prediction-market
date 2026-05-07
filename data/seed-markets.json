@@ -1,0 +1,63 @@
+{
+  "users": [
+    { "id": "demo_house",  "username": "house",  "balance": 100000 },
+    { "id": "demo_gpt",    "username": "gpt_trader", "balance": 1000 },
+    { "id": "demo_tbpn",   "username": "tbpn_fan", "balance": 1000 }
+  ],
+  "markets": [
+    {
+      "id": "stripe-ipo-2026",
+      "companyId": "stripe",
+      "title": "Will Stripe go public by end of 2026?",
+      "description": "A direct listing or traditional IPO on a major US exchange (NYSE, Nasdaq) qualifies. Secondary tender offers do not.",
+      "resolutionCriteria": "Resolves YES if Stripe shares trade on a major US public exchange before 2027-01-01. Otherwise NO.",
+      "closesAt": "2026-12-31T23:59:59Z",
+      "bParam": 200
+    },
+    {
+      "id": "cluely-shutters-q4",
+      "companyId": "cluely",
+      "title": "Will Cluely cease operations or pivot away from current product by Q4 2026?",
+      "description": "Tracks the recent controversy around Cluely. 'Cease operations' = public shutdown. 'Pivot away' = official announcement of a different core product.",
+      "resolutionCriteria": "Resolves YES on public shutdown announcement or official statement of a different core product by 2026-12-31.",
+      "closesAt": "2026-12-31T23:59:59Z",
+      "bParam": 80
+    },
+    {
+      "id": "modal-series-c-2026",
+      "companyId": "modal",
+      "title": "Will Modal Labs announce a Series C in 2026?",
+      "description": "Resolves on a public funding announcement labeled 'Series C' from a credible source.",
+      "resolutionCriteria": "Public reporting in a credible source (TechCrunch, The Information, Bloomberg, official blog post) before 2027-01-01.",
+      "closesAt": "2026-12-31T23:59:59Z",
+      "bParam": 80
+    },
+    {
+      "id": "replit-pricing-rollback",
+      "companyId": "replit",
+      "title": "Will Replit roll back its current pricing within 90 days?",
+      "description": "If Replit publicly announces a reversal or major softening of current pricing within 90 days from market open.",
+      "resolutionCriteria": "Public announcement on Replit's blog, Twitter, or to press; admin-resolved.",
+      "closesAt": "2026-08-04T23:59:59Z",
+      "bParam": 50
+    },
+    {
+      "id": "vanta-acquired-2026",
+      "companyId": "vanta",
+      "title": "Will Vanta be acquired in 2026?",
+      "description": "Acquisition by another company. Funding rounds don't count.",
+      "resolutionCriteria": "Public M&A announcement before 2027-01-01.",
+      "closesAt": "2026-12-31T23:59:59Z",
+      "bParam": 60
+    },
+    {
+      "id": "rippling-vs-deel-resolution",
+      "companyId": "rippling",
+      "title": "Will the Rippling–Deel dispute reach a public settlement by 2026-09-30?",
+      "description": "Tracks the ongoing legal dispute between Rippling and Deel. Resolves YES on a public settlement (joint or unilateral statement) by deadline.",
+      "resolutionCriteria": "Public statement of settlement before 2026-09-30.",
+      "closesAt": "2026-09-30T23:59:59Z",
+      "bParam": 60
+    }
+  ]
+}

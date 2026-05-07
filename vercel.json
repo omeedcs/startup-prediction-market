@@ -1,0 +1,32 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    { "path": "/api/cron/hn",                "schedule": "*/5 * * * *" },
+    { "path": "/api/cron/bluesky",           "schedule": "*/15 * * * *" },
+    { "path": "/api/cron/reddit",            "schedule": "*/10 * * * *" },
+    { "path": "/api/cron/techcrunch",        "schedule": "*/15 * * * *" },
+    { "path": "/api/cron/producthunt",       "schedule": "0 */1 * * *" },
+    { "path": "/api/cron/betalist",          "schedule": "30 */2 * * *" },
+    { "path": "/api/cron/github",            "schedule": "0 */3 * * *" },
+    { "path": "/api/cron/github-cadence",    "schedule": "0 */6 * * *" },
+    { "path": "/api/cron/jobs",              "schedule": "0 */4 * * *" },
+    { "path": "/api/cron/sec",               "schedule": "*/30 * * * *" },
+    { "path": "/api/cron/news",              "schedule": "0 */6 * * *" },
+    { "path": "/api/cron/x",                 "schedule": "0 */6 * * *" },
+    { "path": "/api/cron/cb",                "schedule": "0 12 * * *" },
+    { "path": "/api/cron/yc",                "schedule": "0 4 * * 1" },
+    { "path": "/api/cron/portfolios",        "schedule": "0 5 * * 1" },
+    { "path": "/api/cron/graveyard",         "schedule": "0 */6 * * *" },
+    { "path": "/api/cron/website",           "schedule": "*/30 * * * *" },
+    { "path": "/api/cron/enrich",            "schedule": "*/45 * * * *" },
+    { "path": "/api/cron/classify",          "schedule": "*/15 * * * *" },
+    { "path": "/api/cron/funding",           "schedule": "*/20 * * * *" },
+    { "path": "/api/cron/generate-markets",  "schedule": "0 */2 * * *" },
+    { "path": "/api/cron/agent",             "schedule": "*/10 * * * *" },
+    { "path": "/api/cron/exotic",            "schedule": "0 6 * * *" },
+    { "path": "/api/cron/event-trigger",     "schedule": "*/3 * * * *" },
+    { "path": "/api/cron/limit-orders",      "schedule": "*/2 * * * *" },
+    { "path": "/api/cron/price-update",      "schedule": "*/15 * * * *" },
+    { "path": "/api/cron/trending",          "schedule": "*/5 * * * *" }
+  ]
+}

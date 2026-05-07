@@ -1,0 +1,113 @@
+{
+  "batches": [
+    { "id": "S25", "name": "Summer 2025" },
+    { "id": "W26", "name": "Winter 2026", "demoDayDate": "2026-03-12T00:00:00Z" },
+    { "id": "older", "name": "Pre-2025 alumni" }
+  ],
+  "companies": [
+    {
+      "id": "ycombinator",
+      "name": "Y Combinator",
+      "batchId": "older",
+      "url": "https://www.ycombinator.com",
+      "twitterHandle": "ycombinator",
+      "aliases": ["YC", "Y Combinator"]
+    },
+    {
+      "id": "stripe",
+      "name": "Stripe",
+      "batchId": "older",
+      "url": "https://stripe.com",
+      "twitterHandle": "stripe",
+      "aliases": []
+    },
+    {
+      "id": "airbnb",
+      "name": "Airbnb",
+      "batchId": "older",
+      "url": "https://airbnb.com",
+      "twitterHandle": "airbnb",
+      "aliases": []
+    },
+    {
+      "id": "doordash",
+      "name": "DoorDash",
+      "batchId": "older",
+      "url": "https://doordash.com",
+      "twitterHandle": "doordash",
+      "aliases": []
+    },
+    {
+      "id": "coinbase",
+      "name": "Coinbase",
+      "batchId": "older",
+      "url": "https://coinbase.com",
+      "twitterHandle": "coinbase",
+      "aliases": []
+    },
+    {
+      "id": "instacart",
+      "name": "Instacart",
+      "batchId": "older",
+      "url": "https://instacart.com",
+      "twitterHandle": "instacart",
+      "aliases": []
+    },
+    {
+      "id": "rippling",
+      "name": "Rippling",
+      "batchId": "older",
+      "url": "https://rippling.com",
+      "twitterHandle": "rippling",
+      "aliases": []
+    },
+    {
+      "id": "vanta",
+      "name": "Vanta",
+      "batchId": "older",
+      "url": "https://vanta.com",
+      "twitterHandle": "trustvanta",
+      "aliases": []
+    },
+    {
+      "id": "replit",
+      "name": "Replit",
+      "batchId": "older",
+      "url": "https://replit.com",
+      "twitterHandle": "replit",
+      "aliases": []
+    },
+    {
+      "id": "modal",
+      "name": "Modal Labs",
+      "batchId": "older",
+      "url": "https://modal.com",
+      "twitterHandle": "modal_labs",
+      "aliases": ["Modal"]
+    },
+    {
+      "id": "cluely",
+      "name": "Cluely",
+      "batchId": "S25",
+      "url": "https://cluely.com",
+      "twitterHandle": "cluely",
+      "aliases": []
+    },
+    {
+      "id": "cresta",
+      "name": "Cresta",
+      "batchId": "older",
+      "url": "https://cresta.com",
+      "twitterHandle": "cresta_ai",
+      "aliases": []
+    },
+    {
+      "id": "lattice",
+      "name": "Lattice",
+      "batchId": "older",
+      "url": "https://lattice.com",
+      "twitterHandle": "latticehq",
+      "aliases": []
+    }
+  ]
+}

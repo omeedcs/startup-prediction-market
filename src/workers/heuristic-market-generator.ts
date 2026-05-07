@@ -1,0 +1,139 @@
+import { db, schema } from "@/db/client";
+import { sql } from "drizzle-orm";
+
+/**
+ * Creates a wide universe of markets without needing an LLM.
+ *
+ * Strategy: for each tracked active company that has ANY recent signal
+ * (events in the last 90 days OR is in a recent batch), generate a
+ * standard set of markets:
+ *   - "Will X still operate by end of {next_year}?" (operating)
+ *   - "Will X announce a funding round in {next_year}?" (funding)
+ *   - "Will X be acquired in {next_year}?" (acquisition)
+ *   - "Will X hit TechCrunch / The Information / Bloomberg in next 90 days?" (press)
+ *
+ * Idempotent. Uses deterministic IDs so re-running doesn't duplicate.
+ *
+ * b-param scales with company activity: more events → higher b (more liquid).
+ * Markets that are auto-generated are flagged with auto_generated=true and
+ * auto_gen_source='heuristic'.
+ */
+
+const NEXT_YEAR_END = new Date(`${new Date().getUTCFullYear() + 1}-12-31T23:59:59Z`);
+const PRESS_END = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
+
+const MARKET_TEMPLATES = [
+  {
+    suffix: "operating",
+    titleFn: (name: string) => `Will ${name} still be operating by ${NEXT_YEAR_END.getUTCFullYear()}?`,
+    descFn: (name: string) =>
+      `Resolves YES if ${name} is still operating (active website, not announced as shut down) on the close date. Resolves NO if it has shut down, ceased operations, or pivoted into something completely different.`,
+    closesAt: NEXT_YEAR_END,
+    category: "shutdown",
+  },
+  {
+    suffix: "funding",
+    titleFn: (name: string) => `Will ${name} announce a funding round in ${NEXT_YEAR_END.getUTCFullYear()}?`,
+    descFn: (name: string) =>
+      `Resolves YES on a public announcement (Crunchbase, TechCrunch, official blog, X post) of a Series A, B, C, D, or seed extension by ${NEXT_YEAR_END.getUTCFullYear()}-12-31. Bridge rounds and SAFE notes do not count.`,
+    closesAt: NEXT_YEAR_END,
+    category: "fundraise",
+  },
+  {
+    suffix: "acquired",
+    titleFn: (name: string) => `Will ${name} be acquired in ${NEXT_YEAR_END.getUTCFullYear()}?`,
+    descFn: (name: string) =>
+      `Resolves YES if ${name} is acquired (M&A, asset acquisition, acqui-hire) by another company before ${NEXT_YEAR_END.getUTCFullYear()}-12-31, with a public announcement.`,
+    closesAt: NEXT_YEAR_END,
+    category: "acquisition",
+  },
+  {
+    suffix: "press",
+    titleFn: (name: string) => `Will ${name} hit TechCrunch, The Information, or Bloomberg in next 90 days?`,
+    descFn: (name: string) =>
+      `Resolves YES if ${name} is the subject of a feature article in TechCrunch, The Information, Bloomberg, or comparable Tier-1 tech press within 90 days of market open. Press releases and brief mentions do not count.`,
+    closesAt: PRESS_END,
+    category: "press",
+  },
+];
+
+export type GeneratorSummary = {
+  candidates: number;
+  inserted: number;
+  skipped: number;
+  durationMs: number;
+};
+
+export async function runHeuristicGenerator(opts: { maxCompanies?: number } = {}): Promise<GeneratorSummary> {
+  const start = Date.now();
+  const max = opts.maxCompanies ?? 200;
+
+  // Generate markets for EVERY active company. The companies with signal
+  // get higher b-params (more liquid). Companies with zero signal still
+  // get markets — they sit dormant until something happens. Worst case the
+  // long tail is empty, best case any of the 4,000+ becomes the next breakout.
+  const result = await db.execute(sql`
+    SELECT c.id, c.name, c.batch_id,
+      (SELECT count(*)::int FROM raw_events re WHERE re.company_id = c.id) AS total_events,
+      (SELECT count(*)::int FROM raw_events re
+       WHERE re.company_id = c.id AND re.ts >= NOW() - INTERVAL '90 days') AS recent_events
+    FROM companies c
+    WHERE c.status = 'active'
+    ORDER BY (
+      SELECT count(*) FROM raw_events re
+      WHERE re.company_id = c.id AND re.ts >= NOW() - INTERVAL '90 days'
+    ) DESC, c.name ASC
+    LIMIT ${max}
+  `);
+
+  const candidates = (result as unknown as Array<{
+    id: string;
+    name: string;
+    batch_id: string | null;
+    total_events: number;
+    recent_events: number;
+  }>).map((r) => ({
+    id: r.id,
+    name: r.name,
+    batch_id: r.batch_id,
+    recent_events: Number(r.recent_events),
+  }));
+
+  let inserted = 0;
+  let skipped = 0;
+
+  for (const c of candidates) {
+    // b scales with activity: 60 + min(recent_events * 4, 200) = [60, 260]
+    const b = Math.round(60 + Math.min(c.recent_events * 4, 200));
+
+    for (const tpl of MARKET_TEMPLATES) {
+      const id = `auto-${c.id}-${tpl.suffix}-${tpl.closesAt.getUTCFullYear()}`;
+      const ins = await db
+        .insert(schema.markets)
+        .values({
+          id,
+          companyId: c.id,
+          title: tpl.titleFn(c.name),
+          description: tpl.descFn(c.name),
+          resolutionCriteria: tpl.descFn(c.name),
+          category: tpl.category,
+          closesAt: tpl.closesAt,
+          status: "open",
+          bParam: b,
+          autoGenerated: true,
+          autoGenSource: "heuristic",
+        })
+        .onConflictDoNothing()
+        .returning({ id: schema.markets.id });
+      if (ins.length > 0) inserted += 1;
+      else skipped += 1;
+    }
+  }
+
+  return {
+    candidates: candidates.length,
+    inserted,
+    skipped,
+    durationMs: Date.now() - start,
+  };
+}
