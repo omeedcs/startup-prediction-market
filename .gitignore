@@ -13,3 +13,4 @@ postgres-data
 drizzle/meta/_journal.json.bak
 .idea
 .vscode
+tsconfig.tsbuildinfo
